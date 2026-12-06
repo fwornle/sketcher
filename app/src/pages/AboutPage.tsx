@@ -1,10 +1,11 @@
 export function AboutPage() {
   return (
     <div className="mx-auto max-w-2xl py-8">
-      <h1 className="mb-6 text-4xl font-bold">About Sketcher</h1>
+      <h1 className="mb-1 text-4xl font-bold">About Sketcher</h1>
+      <p className="mb-6 text-sm text-muted-foreground">Version {__APP_VERSION__}</p>
       <p className="text-muted-foreground">
         Sketcher converts photos of whiteboard sketches into editable drawio diagrams.
-        A vision-language model (Gemini, Claude or GPT-4o) detects shapes, text and
+        A vision-language model (Gemini, Gemma, Claude or GPT) detects shapes, text and
         connections; Sketcher then lays them out as a drawio diagram you can preview
         and download.
       </p>
