@@ -42,7 +42,7 @@ The store has three slices:
 | Slice | Holds | Persisted |
 |---|---|---|
 | `sketch` | Status (`idle` → `analyzing` → `succeeded` / `failed`), the image, the model's raw answer, parsed shapes and relationships, warnings, error | no |
-| `preferences` | Theme, selected model, export format, API keys | yes, `localStorage` |
+| `preferences` | Theme, selected model, export format, API keys | yes, `localStorage`; API keys also in `~/.sketcher/keys.json` via the sketcher server |
 | `sidebar` | Whether the sidebar menu is open | no |
 
 The draw.io XML is **not** stored. `selectDrawioXml` derives it from the shapes and the

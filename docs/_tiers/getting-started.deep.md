@@ -39,11 +39,11 @@ The server listens on `127.0.0.1` only, at <http://localhost:5180> by default. I
 id and port are kept in `~/.sketcher/server.json`, its log in `~/.sketcher/server.log`.
 Starting again while it runs just reopens the browser.
 
-!!! note "Settings belong to the address"
-    API keys and preferences live in the browser's `localStorage`, which is separate for
-    every address. The installed app (port 5180) and the dev server (port 5173) therefore
-    keep separate settings, and so does `sketcher --port <n>`. Stay on one port to keep
-    your keys.
+!!! note "Where your keys are kept"
+    The installed app saves API keys in `~/.sketcher/keys.json`, so they survive
+    `sketcher update`, another port or another browser. Other preferences (theme, model,
+    export format) live in the browser's `localStorage`, which is separate for every
+    address. The dev server (port 5173) keeps keys in `localStorage` only.
 
 ## Update
 
@@ -62,7 +62,8 @@ sketcher uninstall        # stops the server, deletes ~/.sketcher (asks first; -
 npm rm -g sketcher
 ```
 
-API keys stay in the browser until you clear them in the app or the browser.
+This also deletes the API keys saved in `~/.sketcher/keys.json`. The browser keeps its own
+copy until you clear it in the app or the browser.
 
 ## Commands
 
@@ -73,7 +74,7 @@ API keys stay in the browser until you clear them in the app or the browser.
 | `sketcher status` | Show the server's pid, URL and version, and the installed version |
 | `sketcher doctor` | Check the setup; problems are marked with ✗ |
 | `sketcher update [--check]` | Install the latest release, or only check for one |
-| `sketcher uninstall [--yes]` | Stop the server and delete `~/.sketcher` |
+| `sketcher uninstall [--yes]` | Stop the server and delete `~/.sketcher`, including saved API keys |
 | `sketcher serve` | Run the server in the foreground (what `start` runs in the background) |
 | `--port <n>` | Use another port (default 5180) |
 | `--no-open` | Start without opening the browser |
@@ -87,9 +88,9 @@ API keys stay in the browser until you clear them in the app or the browser.
 
 ![Settings, API Keys tab](images/ui-settings-api-keys.png){ .screenshot }
 
-Keys stay in this browser's `localStorage` and go only to the model provider you
-selected. They are obfuscated, not encrypted: anyone with access to this browser
-profile can read them. See [Settings & Logging](settings.md#where-settings-are-stored).
+Keys are kept in this browser's `localStorage` and, for the installed app, in
+`~/.sketcher/keys.json`; they go only to the model provider you selected. Neither copy is
+encrypted: anyone with access to this browser profile or your user account can read them. See [Settings & Logging](settings.md#where-settings-are-stored).
 
 ## Check it works
 

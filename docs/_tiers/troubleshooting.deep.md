@@ -13,8 +13,10 @@ Each model has its own field; a Gemini key does not work for Claude.
 in the provider's console. Anthropic and OpenAI keys also need billing set up before they
 work.
 
-**Key disappeared.** Keys live in this browser's `localStorage`. A private window, another
-browser or clearing site data starts empty.
+**Key disappeared.** The installed app keeps keys in `~/.sketcher/keys.json` and reloads them
+on start; check that the file exists and that you opened the app served by `sketcher`. The dev
+server (`npm run dev`) keeps keys only in this browser's `localStorage`, so a private window,
+another browser or clearing site data starts empty there.
 
 ## Network problems
 

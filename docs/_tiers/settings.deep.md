@@ -23,7 +23,17 @@ All settings, including API keys, are saved in this browser's `localStorage` und
 **not encryption**: browser extensions and anyone using this browser profile can read
 them. Use keys with spending limits, and clear them on shared machines.
 
-To remove everything, open the browser's developer tools and run:
+The installed app (`sketcher start`) also saves the API keys to `~/.sketcher/keys.json`
+(plain JSON, readable only by your user). That copy survives `sketcher update`, a new port,
+another browser and cleared site data: on start the app loads the keys from there, and
+saving the settings writes them back. A key you clear in the settings is removed from the
+file too. Keys that were only in the browser are copied to the file the first time the
+installed app opens. Only pages served by Sketcher on this machine can read or change the
+file; other websites are refused. The dev server (`npm run dev`) has no such file and keeps
+keys in `localStorage` only.
+
+To remove everything, delete `~/.sketcher/keys.json` (or run `sketcher uninstall`), then open
+the browser's developer tools and run:
 
 ```js
 localStorage.removeItem('sketcher_prefs')

@@ -22,6 +22,8 @@ export function dataDir() {
 
 export const serverFile = () => path.join(dataDir(), 'server.json');
 export const logFile = () => path.join(dataDir(), 'server.log');
+/** API keys entered in the app's settings; outside the package, so updates keep them. */
+export const keysFile = () => path.join(dataDir(), 'keys.json');
 
 /** @returns {{pid: number, port: number, version: string} | null} */
 export function readServerState() {

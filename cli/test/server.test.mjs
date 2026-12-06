@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { createServer, listen, HEALTH_PATH } from '../lib/server.mjs';
+import { createServer, listen, HEALTH_PATH, KEYS_PATH } from '../lib/server.mjs';
 
 describe('static server', () => {
   let tmp, dist, server, port;
@@ -83,5 +83,72 @@ describe('static server', () => {
   it('rejects methods other than GET and HEAD', async () => {
     const res = await fetch(`http://127.0.0.1:${port}/`, { method: 'POST' });
     assert.equal(res.status, 405);
+  });
+});
+
+describe('API keys endpoint', () => {
+  let tmp, keysFile, server, port, base;
+
+  before(async () => {
+    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sketcher-keys-'));
+    fs.mkdirSync(path.join(tmp, 'dist'));
+    fs.writeFileSync(path.join(tmp, 'dist', 'index.html'), '<!doctype html>');
+    keysFile = path.join(tmp, 'data', 'keys.json');
+    server = createServer({ distDir: path.join(tmp, 'dist'), version: '1.0.0', keysFile });
+    port = await listen(server, 0);
+    base = `http://127.0.0.1:${port}${KEYS_PATH}`;
+  });
+
+  after(() => {
+    server.close();
+    fs.rmSync(tmp, { recursive: true, force: true });
+  });
+
+  const put = (body, headers = {}) =>
+    fetch(base, { method: 'PUT', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+
+  it('returns no keys before any are saved', async () => {
+    const res = await fetch(base);
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), {});
+  });
+
+  it('saves keys to an owner-only file and returns them', async () => {
+    const res = await put({ geminiApiKey: ' g1 ', claudeApiKey: 'c1', theme: 'dark', bogusApiKey: 42 });
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { geminiApiKey: 'g1', claudeApiKey: 'c1' });
+    assert.equal(fs.statSync(keysFile).mode & 0o777, 0o600);
+    assert.deepEqual(await (await fetch(base)).json(), { geminiApiKey: 'g1', claudeApiKey: 'c1' });
+  });
+
+  it('refuses requests from other sites', async () => {
+    assert.equal((await fetch(base, { headers: { Origin: 'https://evil.example' } })).status, 403);
+    assert.equal((await put({ geminiApiKey: 'x' }, { Origin: 'https://evil.example' })).status, 403);
+  });
+
+  it('refuses a foreign Host header (DNS rebinding)', async () => {
+    const status = await new Promise((resolve, reject) => {
+      http.get({ host: '127.0.0.1', port, path: KEYS_PATH, headers: { Host: 'evil.example' } }, res => {
+        res.resume();
+        resolve(res.statusCode);
+      }).on('error', reject);
+    });
+    assert.equal(status, 403);
+  });
+
+  it('only accepts a JSON object as JSON', async () => {
+    const plain = await fetch(base, { method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: '{}' });
+    assert.equal(plain.status, 415);
+    assert.equal((await put(['x'])).status, 400);
+  });
+
+  it('answers 404 when the server has no keys file', async () => {
+    const bare = createServer({ distDir: path.join(tmp, 'dist'), version: '1.0.0' });
+    const barePort = await listen(bare, 0);
+    try {
+      assert.equal((await fetch(`http://127.0.0.1:${barePort}${KEYS_PATH}`)).status, 404);
+    } finally {
+      bare.close();
+    }
   });
 });

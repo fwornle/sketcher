@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { createServer, listen } from '../lib/server.mjs';
 import {
   DEFAULT_PORT, DIST_DIR, REQUIRED_NODE, VERSION,
-  checkHealth, clearServerState, dataDir, isProcessAlive, logFile, readServerState, writeServerState,
+  checkHealth, clearServerState, dataDir, isProcessAlive, keysFile, logFile, readServerState, writeServerState,
 } from '../lib/state.mjs';
 import {
   ASSET_PATTERN, REPO, compareVersions, downloadLatest, ghInstalled, ghLoggedIn, latestReleaseVersion, run,
@@ -34,7 +34,7 @@ Commands:
   doctor             Check the setup: Node, data directory, gh, port, updates
   update             Install the latest release (needs the GitHub CLI, gh)
   update --check     Only report whether a newer release exists
-  uninstall          Stop the server and delete ${dataDir()}
+  uninstall          Stop the server and delete ${dataDir()} (including saved API keys)
   serve              Run the server in the foreground (used by start)
   help, --version
 
@@ -103,7 +103,7 @@ async function start({ port, open }) {
 }
 
 async function serve({ port }) {
-  const server = createServer({ distDir: DIST_DIR, version: VERSION });
+  const server = createServer({ distDir: DIST_DIR, version: VERSION, keysFile: keysFile() });
   try {
     await listen(server, port);
   } catch (err) {
@@ -273,7 +273,7 @@ async function uninstall({ yes }) {
     let confirmed = yes;
     if (!confirmed) {
       const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-      const answer = await rl.question(`Delete ${dir}? [y/N] `);
+      const answer = await rl.question(`Delete ${dir}, including your saved API keys? [y/N] `);
       rl.close();
       confirmed = /^y(es)?$/i.test(answer.trim());
     }
@@ -284,7 +284,7 @@ async function uninstall({ yes }) {
       out(`Kept ${dir}.`);
     }
   }
-  out('API keys and settings live in your browser, per address; clear them in the app if you want them gone.');
+  out('The browser also keeps a copy of your settings and API keys, per address; clear them in the app if you want them gone.');
   out('To remove the command itself: npm rm -g sketcher');
   return 0;
 }
