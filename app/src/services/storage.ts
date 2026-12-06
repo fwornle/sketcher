@@ -10,7 +10,6 @@ export type ExportFormat = 'drawio' | 'svg' | 'png';
 /** API-key preference fields, one per supported VLM provider. */
 export type ApiKeyField =
   | 'geminiApiKey'
-  | 'gemma4ApiKey'
   | 'claudeApiKey'
   | 'gpt4oApiKey'
   | 'qwenApiKey'

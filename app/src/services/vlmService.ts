@@ -473,9 +473,19 @@ const GEMINI_CACHE_MAX = 50;
  *
  * To add support for additional models, implement a new Adapter class with the VLMService interface.
  */
+/** The Google models Sketcher offers; all run through the Gemini API with the same key. */
+const GOOGLE_MODELS = {
+  gemini: 'gemini-4-argon',
+  gemma: 'gemma-4-31b-it',
+  'gemma-moe': 'gemma-4-26b-a4b-it',
+} as const;
+
+type GoogleProviderKey = keyof typeof GOOGLE_MODELS;
+
 class GeminiAdapter implements VLMService {
   /** Gemini API key (from user preferences, not hardcoded) */
   private apiKey: string;
+  private providerKey: GoogleProviderKey;
   /** Max number of retries for transient errors */
   private maxRetries = 3;
   /** Base delay (ms) for exponential backoff */
@@ -483,9 +493,11 @@ class GeminiAdapter implements VLMService {
 
   /**
    * @param apiKey Gemini API key (should be securely provided via preferences or environment)
+   * @param providerKey Which Google model to call (Gemini or one of the Gemma models)
    */
-  constructor(apiKey: string) {
+  constructor(apiKey: string, providerKey: GoogleProviderKey = 'gemini') {
     this.apiKey = apiKey;
+    this.providerKey = providerKey;
   }
 
   /**
@@ -496,7 +508,9 @@ class GeminiAdapter implements VLMService {
    */
   async analyzeImage(imageDataUrl: string, apiKey?: string): Promise<VLMServiceResponse> {
     Logger.debug(Logger.Categories.VLM, '[Gemini] Analyzing with Gemini adapter...', { apiKeyProvided: !!apiKey });
-    const imageHash = await hashImageData(imageDataUrl);
+    const model = GOOGLE_MODELS[this.providerKey];
+    // The cache is shared by all Google models, so the model is part of the key.
+    const imageHash = `${model}:${await hashImageData(imageDataUrl)}`;
     // Check cache first
     if (GEMINI_CACHE.has(imageHash)) {
       // Move to end (LRU)
@@ -506,7 +520,7 @@ class GeminiAdapter implements VLMService {
       Logger.info(Logger.Categories.VLM, '[Gemini] Cache hit for image');
       return cached;
     }
-    const endpoint = 'https://generativelanguage.googleapis.com/v1/models/gemini-4-argon:generateContent?key=' + (apiKey || this.apiKey);
+    const endpoint = `https://generativelanguage.googleapis.com/v1/models/${model}:generateContent?key=${apiKey || this.apiKey}`;
     const { mediaType, data: base64 } = parseImageDataUrl(imageDataUrl);
     const prompt = buildGeminiPrompt('v1');
     const requestBody = {
@@ -591,14 +605,14 @@ class GeminiAdapter implements VLMService {
               analysis_summary: validation.partial.analysis_summary ?? { total_distinct_elements: 0, composition_interpretation: 'Partial parse error' }, // Provide default summary
               elements: validation.partial.elements ?? [], // Provide default empty array
               plausibility_check_notes: validation.partial.plausibility_check_notes ?? 'Partial parse error', // Provide default notes
-              vlmProvider: 'gemini' // Add provider to partial response
+              vlmProvider: this.providerKey // Add provider to partial response
             };
           }
           throw new GeneralAPIError('Malformed Gemini output: ' + validation.errors.join('; '));
         }
         // Cache successful result (including description)
         // Type assertion is okay here because we validated parsed is an object
-        const finalResponse = { ...(parsed as object), vlmProvider: 'gemini' } as VLMServiceResponse;
+        const finalResponse = { ...(parsed as object), vlmProvider: this.providerKey } as VLMServiceResponse;
         GEMINI_CACHE.set(imageHash, finalResponse);
         // Enforce LRU max size
         if (GEMINI_CACHE.size > GEMINI_CACHE_MAX) {
@@ -869,7 +883,9 @@ function getVlmAdapter(vlmType: string, apiKey: string = ''): VLMService {
   Logger.debug(Logger.Categories.VLM, `Selecting adapter for VLM type: ${vlmType}`);
   switch (vlmType) {
     case 'gemini':
-      return new GeminiAdapter(apiKey);
+    case 'gemma':
+    case 'gemma-moe':
+      return new GeminiAdapter(apiKey, vlmType);
     case 'claude':
     case 'claude-opus':
       return new ClaudeAdapter(apiKey, vlmType);

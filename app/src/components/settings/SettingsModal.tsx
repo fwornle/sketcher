@@ -21,7 +21,6 @@ const API_KEY_FIELDS: Array<{ field: ApiKeyField; label: string; hint: string }>
   ...VLM_PROVIDERS
     .filter((p, i) => VLM_PROVIDERS.findIndex(q => q.apiKeyField === p.apiKeyField) === i)
     .map(p => ({ field: p.apiKeyField, label: p.keyLabel ?? p.label, hint: p.keyHint })),
-  { field: 'gemma4ApiKey', label: 'Gemma4', hint: 'Get your key from the Gemma4 provider.' },
 ];
 
 const MIN_KEY_LENGTH = 10;

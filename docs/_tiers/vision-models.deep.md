@@ -8,6 +8,8 @@ a third server.
 | Model in the list | API model | Notes |
 |---|---|---|
 | Google Gemini 4 Argon | `gemini-4-argon` | REST call; thought parts are skipped, answers cached per image (see below) |
+| Google Gemma 4 31B | `gemma-4-31b-it` | Google's open-weights model, served by the same Gemini API and adapter |
+| Google Gemma 4 26B MoE | `gemma-4-26b-a4b-it` | Mixture-of-experts Gemma 4 (about 4B parameters active per token): faster, less precise |
 | Anthropic Claude Fable 5.1 | `claude-fable-5-1` | Anthropic SDK 1.x (API version `2026-10-21`), structured outputs, up to 16000 output tokens (thinking is always on and shares that budget), server-side fallback on refusal |
 | Anthropic Claude Opus 5.5 | `claude-opus-5-5` | Same as Fable 5.1, with effort set to `high` (Opus 5.5 defaults to `medium`); cheaper than Fable |
 | OpenAI GPT-6 Astra | `gpt-6-astra` | OpenAI SDK (chat completions), up to 16000 completion tokens including reasoning |
@@ -17,13 +19,14 @@ answering, so expect an analysis to take tens of seconds. The model IDs are set 
 
 ## Get an API key
 
-### Google Gemini
+### Google Gemini and Gemma
 
 1. Open [Google AI Studio → API keys](https://aistudio.google.com/apikey) and sign in.
 2. **Create API key**, copy it.
-3. Paste it under **Settings → API Keys → Google Gemini 4 Argon API Key**.
+3. Paste it under **Settings → API Keys → Google Gemini / Gemma API Key**.
 
-Gemini has a free tier, which makes it the cheapest way to try Sketcher.
+The same key works for Gemini 4 Argon and both Gemma 4 models; Gemma needs no extra key or
+sign-up. Gemini has a free tier, which makes it the cheapest way to try Sketcher.
 
 ### Anthropic Claude (Fable 5.1 and Opus 5.5)
 
@@ -115,7 +118,7 @@ well does the app show *Claude declined to analyze this image.*
 
 ## Caching (Gemini)
 
-Gemini answers are cached in memory, keyed by a SHA-256 hash of the image. The cache keeps
+Gemini and Gemma answers are cached in memory, keyed by the model and a SHA-256 hash of the image. The cache keeps
 the 50 most recently used images and lives until you reload the page. Claude and OpenAI
 are called every time.
 

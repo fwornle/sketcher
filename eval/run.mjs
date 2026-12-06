@@ -24,6 +24,8 @@ const CASES_DIR = path.join(EVAL_DIR, 'cases');
 /** Provider keys as the app names them (vlmProviders.ts) → the env var holding their API key. */
 const MODEL_KEYS = {
   gemini: ['GEMINI_API_KEY', 'GOOGLE_API_KEY'],
+  gemma: ['GEMINI_API_KEY', 'GOOGLE_API_KEY'],
+  'gemma-moe': ['GEMINI_API_KEY', 'GOOGLE_API_KEY'],
   claude: ['ANTHROPIC_API_KEY'],
   'claude-opus': ['ANTHROPIC_API_KEY'],
   gpt4o: ['OPENAI_API_KEY'],

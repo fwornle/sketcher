@@ -12,7 +12,9 @@ export interface VlmProvider {
 }
 
 export const VLM_PROVIDERS: VlmProvider[] = [
-  { key: 'gemini', label: 'Google Gemini 4 Argon', apiKeyField: 'geminiApiKey', implemented: true, keyHint: 'Get your key from Google AI Studio.' },
+  { key: 'gemini', label: 'Google Gemini 4 Argon', apiKeyField: 'geminiApiKey', keyLabel: 'Google Gemini / Gemma', implemented: true, keyHint: 'Get your key from Google AI Studio. Used for Gemini 4 Argon and the Gemma 4 models.' },
+  { key: 'gemma', label: 'Google Gemma 4 31B', apiKeyField: 'geminiApiKey', keyLabel: 'Google Gemini / Gemma', implemented: true, keyHint: 'Get your key from Google AI Studio. Used for Gemini 4 Argon and the Gemma 4 models.' },
+  { key: 'gemma-moe', label: 'Google Gemma 4 26B MoE', apiKeyField: 'geminiApiKey', keyLabel: 'Google Gemini / Gemma', implemented: true, keyHint: 'Get your key from Google AI Studio. Used for Gemini 4 Argon and the Gemma 4 models.' },
   { key: 'claude', label: 'Anthropic Claude Fable 5.1', apiKeyField: 'claudeApiKey', keyLabel: 'Anthropic Claude', implemented: true, keyHint: 'Get your key from the Anthropic Console. Used for Claude Fable 5.1 and Opus 5.5.' },
   { key: 'claude-opus', label: 'Anthropic Claude Opus 5.5', apiKeyField: 'claudeApiKey', keyLabel: 'Anthropic Claude', implemented: true, keyHint: 'Get your key from the Anthropic Console. Used for Claude Fable 5.1 and Opus 5.5.' },
   // Key kept as 'gpt4o' so stored API keys and selections survive the model change.
